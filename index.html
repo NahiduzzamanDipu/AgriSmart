@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AgriSmart</title>
+    
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base Styles */
+        body {
+            font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+            background-color: #f8fafc; /* Slate-50 */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Smooth Transitions */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .alarm-ring { animation: pulse-ring 2s infinite; }
+
+        /* Loader */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #10b981;
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Chat Animations */
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .chat-slide-up { animation: slideUp 0.3s ease-out forwards; }
+
+        /* Mobile Adjustments */
+        .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom); }
+		
+		/* --- Required Styles for Row Layout and Image Appearance --- */
+
+		/* Image Sizing and Shape (Keep this the same as before) */
+		.github-pfp {
+			width: 30px; 
+			height: 30px;
+			border-radius: 50%; /* Makes the image circular */
+			object-fit: cover; 
+			border: 3px solid #38A169; /* Example border color */
+			
+			/* ADD RIGHT MARGIN HERE to create space between the image and the name */
+			margin-right: 10px; 
+			
+			transition: all 0.3s ease; 
+		}
+
+		/* Link Container Styling (CHANGED to put items in a row) */
+		.profile-link a {
+			text-decoration: none;
+			color: #333;
+			
+			/* KEY CHANGES FOR ROW LAYOUT: */
+			display: flex; /* Enables flexbox layout */
+			flex-direction: row; /* Arranges items in a row (this is the default, but good to be explicit) */
+			align-items: center; /* Vertically aligns the picture and text in the center */
+			
+			margin: 15px 0; /* Vertical spacing for the whole link block */
+		}
+
+		/* Optional Hover Effect */
+		.github-pfp:hover {
+			transform: scale(1.05); 
+			border-color: #48BB78; 
+			box-shadow: 0 0 10px rgba(56, 161, 105, 0.6);
+}
+    </style>
+
+    <!-- Tailwind Config for Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#1e293b', 950: '#020617' },
+                        emerald: { 450: '#10b981' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-slate-900 h-screen overflow-hidden flex selection:bg-emerald-500 selection:text-white">
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm hidden transition-opacity duration-300 opacity-0" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-slate-950 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col border-r border-slate-800 shadow-2xl lg:shadow-none lg:static">
+        <!-- Logo Area -->
+        <div class="h-20 flex items-center px-6 border-b border-slate-800/50 bg-slate-950">
+            <div class="flex items-center gap-3 font-extrabold text-2xl text-emerald-400 tracking-tight">
+                <div class="p-1.5 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+                    <i data-lucide="leaf" class="w-6 h-6"></i>
+                </div>
+                <!-- App Title forced English -->
+                <span data-key="appTitle">AgriSmart</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+            <!-- Farmer Nav Items -->
+            <div id="nav-group-farmer" class="space-y-1">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 bg-emerald-600/10 text-emerald-400 border border-emerald-500/20">
+                    <i data-lucide="layout-dashboard" class="mr-3 w-5 h-5"></i>
+                    <span data-key="nav_dashboard">Dashboard</span>
+                </button>
+                <!-- NEW MARKET TRENDS NAV ITEM -->
+                <button onclick="switchTab('market')" id="nav-market" class="nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white border border-transparent">
+                    <i data-lucide="trending-up" class="mr-3 w-5 h-5 group-hover:text-emerald-400 transition-colors"></i>
+                    <span data-key="nav_market">Market Trends</span>
+                </button>
+                <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white border border-transparent">
+                    <i data-lucide="calendar-check" class="mr-3 w-5 h-5 group-hover:text-orange-400 transition-colors"></i>
+                    <span data-key="nav_calendar">Crop Calendar</span>
+                </button>
+                <button onclick="switchTab('tools')" id="nav-tools" class="nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white border border-transparent">
+                    <i data-lucide="calculator" class="mr-3 w-5 h-5 group-hover:text-yellow-400 transition-colors"></i>
+                    <span data-key="nav_tools">Fertilizer Calc</span>
+                </button>
+                <button onclick="switchTab('irrigation')" id="nav-irrigation" class="nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white border border-transparent">
+                    <i data-lucide="droplets" class="mr-3 w-5 h-5 group-hover:text-blue-400 transition-colors"></i>
+                    <span data-key="nav_irrigation">Smart Irrigation</span>
+                </button>
+                <button onclick="switchTab('health')" id="nav-health" class="nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white border border-transparent">
+                    <i data-lucide="heart-pulse" class="mr-3 w-5 h-5 group-hover:text-red-400 transition-colors"></i>
+                    <span data-key="nav_health">Plant Health</span>
+                </button>
+                <button onclick="switchTab('vision')" id="nav-vision" class="nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white border border-transparent">
+                    <i data-lucide="scan" class="mr-3 w-5 h-5 group-hover:text-purple-400 transition-colors"></i>
+                    <span data-key="nav_vision">AI Vision</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- User Profile -->
+        <div class="p-4 border-t border-slate-800 bg-slate-900/50 safe-area-bottom">
+            <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer">
+                <div class="h-10 w-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-white font-bold text-sm shadow-lg ring-2 ring-emerald-900">
+                    FK
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-white truncate" data-key="userName">Farmer Karim</p>
+                    <p class="text-xs text-slate-400 truncate">ID: #BD-8291</p>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 bg-slate-50 transition-all duration-300 relative z-0">
+        
+        <!-- Header -->
+        <header class="bg-white/30 backdrop-blur-lg border-b border-white/20 sticky top-0 z-30 px-4 py-3 flex items-center justify-between lg:px-8 shadow-sm ring-1 ring-black/5">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-800 hover:bg-white/50 rounded-lg active:scale-95 transition-transform">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <!-- Header Title (Forced English via JS) -->
+                <h1 id="header-title" class="text-lg lg:text-xl font-bold text-slate-800">Overview</h1>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <!-- Mode Toggle (Fixed for Mobile) -->
+                <button onclick="toggleMode()" id="mode-btn" class="flex items-center gap-2 px-3 py-2 bg-slate-900/90 hover:bg-slate-800 text-white rounded-full text-xs font-bold transition-all shadow-md active:scale-95 backdrop-blur-sm">
+                    <i data-lucide="trending-up" class="w-3 h-3 text-emerald-400"></i>
+                    <span id="mode-text" class="hidden sm:inline">Investor Mode</span>
+                </button>
+
+                <!-- Language Toggle -->
+                <button onclick="toggleLanguage()" class="flex items-center gap-2 px-3 py-2 bg-white/50 border border-white/40 hover:bg-white/80 rounded-full text-xs font-bold text-slate-700 transition-colors backdrop-blur-sm">
+                    <i data-lucide="globe" class="w-3 h-3 text-emerald-600"></i>
+                    <span id="lang-text">BN</span>
+                </button>
+
+                <!-- Alerts (Alarm System) -->
+                <button id="notif-btn" class="p-2 text-slate-500 hover:text-red-500 transition-colors relative rounded-full hover:bg-white/50 active:bg-white/80">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                    <span id="alarm-dot" class="absolute top-2 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-pulse hidden"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Area -->
+        <main class="flex-1 overflow-y-auto p-4 lg:p-8 scroll-smooth" id="main-content">
+            
+            <!-- ================= FARMER DASHBOARD ================= -->
+            <section id="dashboard" class="fade-in block farmer-section max-w-7xl mx-auto">
+                
+                <!-- MARKET TRENDS REMOVED FROM HERE -->
+
+                <!-- CRITICAL ALERTS (Alarm Logic) -->
+                <div id="critical-alert-box" class="hidden mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl shadow-sm flex items-start gap-4">
+                    <div class="p-2 bg-red-100 rounded-full text-red-600 alarm-ring shrink-0">
+                        <i data-lucide="siren" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-red-800 text-sm uppercase tracking-wide mb-1" data-key="alert_title">Action Required</h3>
+                        <p class="text-red-700 text-sm leading-relaxed" data-key="alert_msg">Pest detected in Sector 4. Nitrogen levels critically low.</p>
+                    </div>
+                </div>
+
+                <!-- AI ADVISORY & WEATHER (Weather Prediction & Logic) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Weather Card -->
+                    <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden flex flex-col justify-between h-64">
+                        <div class="absolute -right-6 -top-6 bg-white/10 w-32 h-32 rounded-full blur-2xl"></div>
+                        
+                        <div class="relative z-10 flex justify-between items-start">
+                            <div>
+                                <p class="text-blue-100 text-sm font-medium flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Brahmanbaria</p>
+                                <h2 class="text-4xl font-bold mt-2">29°C</h2>
+                                <p class="text-blue-100 text-sm mt-1">Feels like 34°</p>
+                            </div>
+                            <i data-lucide="cloud-rain" class="w-12 h-12 text-blue-200"></i>
+                        </div>
+
+                        <div class="relative z-10 bg-white/10 backdrop-blur-sm rounded-xl p-3 mt-4 border border-white/10">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-blue-100 font-bold uppercase">Forecast</span>
+                                <span class="text-xs bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded font-bold">Rain Alert</span>
+                            </div>
+                            <p class="text-sm font-medium leading-snug" data-key="weather_pred">Heavy rain expected at 4:00 PM (85% chance).</p>
+                        </div>
+                    </div>
+
+                    <!-- AI Smart Advisory (Logic Center) -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-center relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-5">
+                            <i data-lucide="bot" class="w-40 h-40"></i>
+                        </div>
+                        
+                        <h3 class="text-sm font-bold text-emerald-600 uppercase tracking-wide mb-4 flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> <span data-key="ai_advisor_title">AgriSmart AI Advisor</span>
+                        </h3>
+
+                        <div class="flex items-start gap-4">
+                            <div id="advice-icon-container" class="p-3 bg-red-100 text-red-600 rounded-xl shrink-0">
+                                <i data-lucide="umbrella" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h2 id="advice-headline" class="text-xl font-bold text-slate-800 mb-1" data-key="advice_head">Do NOT Water Today</h2>
+                                <p id="advice-body" class="text-slate-500 text-sm leading-relaxed" data-key="advice_body">
+                                    Our weather prediction model confirms rain within 3 hours. 
+                                    Irrigation has been <span class="font-bold text-slate-700">auto-paused</span> to prevent waterlogging and save resources.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex gap-3">
+                            <button class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition-colors">
+                                View Analysis
+                            </button>
+                            <button onclick="togglePump()" id="dash-pump-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors shadow-lg shadow-emerald-200">
+                                Override & Pump
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Grid -->
+                <h3 class="text-slate-800 font-bold text-lg mb-4 flex items-center gap-2">
+                    <i data-lucide="activity" class="w-5 h-5 text-emerald-500"></i>
+                    <span data-key="live_status">Live Farm Status</span>
+                </h3>
+                
+                <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <!-- Soil Moisture -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="droplets" class="w-5 h-5"></i></div>
+                            <span class="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-1 rounded-full">Good</span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase">Moisture</p>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-1">62%</p>
+                    </div>
+
+                    <!-- NPK Levels -->
+                    <div class="bg-white p-5 rounded-2xl border border-red-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-16 h-16 bg-red-50 rounded-bl-full -mr-8 -mt-8"></div>
+                        <div class="flex justify-between items-start mb-3 relative z-10">
+                            <div class="p-2 bg-red-50 text-red-600 rounded-lg"><i data-lucide="flask-conical" class="w-5 h-5"></i></div>
+                            <span class="text-[10px] font-bold bg-red-100 text-red-700 px-2 py-1 rounded-full animate-pulse">Low</span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase">Nitrogen (N)</p>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-1">12 mg</p>
+                    </div>
+
+                    <!-- Temperature -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="p-2 bg-orange-50 text-orange-600 rounded-lg"><i data-lucide="thermometer" class="w-5 h-5"></i></div>
+                            <span class="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-1 rounded-full">Normal</span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase">Soil Temp</p>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-1">24°C</p>
+                    </div>
+
+                    <!-- Pest Risk -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="p-2 bg-purple-50 text-purple-600 rounded-lg"><i data-lucide="bug" class="w-5 h-5"></i></div>
+                            <span class="text-[10px] font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">Risk</span>
+                        </div>
+                        <p class="text-slate-500 text-xs font-bold uppercase">Pest Alert</p>
+                        <p class="text-2xl font-extrabold text-slate-800 mt-1">Medium</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= NEW MARKET TRENDS SECTION ================= -->
+            <section id="market" class="fade-in hidden farmer-section max-w-7xl mx-auto">
+                <div class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-slate-800 font-bold text-lg mb-4 flex items-center gap-2">
+                        <div class="p-2 bg-emerald-100 rounded-lg text-emerald-600"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></div>
+                        <span data-key="header_market">Market Trends (Today)</span>
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <!-- Item 1: Rice -->
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-2xl mb-1">🌾</span>
+                            <span class="text-xs font-bold text-slate-600 mb-1">Rice</span>
+                            <span class="text-sm font-extrabold text-slate-900">৳1,200</span>
+                            <span class="text-[10px] text-emerald-500 font-bold flex items-center mt-1"><i data-lucide="trending-up" class="w-3 h-3 mr-0.5"></i> +2%</span>
+                        </div>
+                        <!-- Item 2: Potato -->
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-2xl mb-1">🥔</span>
+                            <span class="text-xs font-bold text-slate-600 mb-1">Potato</span>
+                            <span class="text-sm font-extrabold text-slate-900">৳45/kg</span>
+                            <span class="text-[10px] text-red-500 font-bold flex items-center mt-1"><i data-lucide="trending-down" class="w-3 h-3 mr-0.5"></i> -5%</span>
+                        </div>
+                        <!-- Item 3: Onion -->
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-2xl mb-1">🧅</span>
+                            <span class="text-xs font-bold text-slate-600 mb-1">Onion</span>
+                            <span class="text-sm font-extrabold text-slate-900">৳90/kg</span>
+                            <span class="text-[10px] text-emerald-500 font-bold flex items-center mt-1"><i data-lucide="trending-up" class="w-3 h-3 mr-0.5"></i> +8%</span>
+                        </div>
+                        <!-- Item 4: Cauliflower -->
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-2xl mb-1">🥦</span>
+                            <span class="text-xs font-bold text-slate-600 mb-1">Cauliflower</span>
+                            <span class="text-sm font-extrabold text-slate-900">৳30/pc</span>
+                            <span class="text-[10px] text-slate-400 font-bold flex items-center mt-1"><i data-lucide="minus" class="w-3 h-3 mr-0.5"></i> 0%</span>
+                        </div>
+                        <!-- Item 5: Chili -->
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-2xl mb-1">🌶️</span>
+                            <span class="text-xs font-bold text-slate-600 mb-1">Chili</span>
+                            <span class="text-sm font-extrabold text-slate-900">৳120/kg</span>
+                            <span class="text-[10px] text-emerald-500 font-bold flex items-center mt-1"><i data-lucide="trending-up" class="w-3 h-3 mr-0.5"></i> +12%</span>
+                        </div>
+                        <!-- Item 6: Brinjal -->
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center text-center">
+                            <span class="text-2xl mb-1">🍆</span>
+                            <span class="text-xs font-bold text-slate-600 mb-1">Brinjal</span>
+                            <span class="text-sm font-extrabold text-slate-900">৳60/kg</span>
+                            <span class="text-[10px] text-red-500 font-bold flex items-center mt-1"><i data-lucide="trending-down" class="w-3 h-3 mr-0.5"></i> -1%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= CROP CALENDAR SECTION (New Feature) ================= -->
+            <section id="calendar" class="fade-in hidden farmer-section max-w-5xl mx-auto">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                        <div class="p-2 bg-orange-100 rounded-lg text-orange-600"><i data-lucide="calendar-days" class="w-6 h-6"></i></div>
+                        <span data-key="header_calendar">Crop Calendar: Rice</span>
+                    </h2>
+                    
+                    <div class="relative pl-8 border-l-2 border-slate-200 space-y-8">
+                        <!-- Timeline Item 1 -->
+                        <div class="relative">
+                            <div class="absolute -left-[41px] bg-emerald-500 text-white rounded-full w-8 h-8 flex items-center justify-center border-4 border-white shadow-sm">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            </div>
+                            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                                <h4 class="font-bold text-slate-800 text-sm mb-1" data-key="task_sowing">Sowing Period (Completed)</h4>
+                                <p class="text-xs text-slate-500">Day 1 - 15</p>
+                            </div>
+                        </div>
+
+                        <!-- Timeline Item 2 (Active) -->
+                        <div class="relative">
+                            <div class="absolute -left-[41px] bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center border-4 border-white shadow-sm animate-pulse">
+                                <span class="text-xs font-bold">45</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-blue-200 shadow-md">
+                                <span class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-1 rounded mb-2 inline-block">Today's Task</span>
+                                <h4 class="font-bold text-slate-800 text-sm mb-1" data-key="task_fertilizer">Apply 2nd Dose Urea</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Apply 10kg Urea per bigha. Ensure soil is moist.</p>
+                            </div>
+                        </div>
+
+                        <!-- Timeline Item 3 -->
+                        <div class="relative">
+                            <div class="absolute -left-[41px] bg-slate-200 text-slate-500 rounded-full w-8 h-8 flex items-center justify-center border-4 border-white">
+                                <i data-lucide="clock" class="w-4 h-4"></i>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 opacity-70">
+                                <h4 class="font-bold text-slate-800 text-sm mb-1" data-key="task_flowering">Flowering Stage</h4>
+                                <p class="text-xs text-slate-500">Day 70 - 85</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= FERTILIZER CALCULATOR (Fixed) ================= -->
+            <section id="tools" class="fade-in hidden farmer-section max-w-3xl mx-auto">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                        <div class="p-2 bg-yellow-100 rounded-lg text-yellow-600"><i data-lucide="calculator" class="w-6 h-6"></i></div>
+                        <span data-key="header_calculator">Fertilizer Calculator</span>
+                    </h2>
+
+                    <div class="space-y-4 mb-8">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2" data-key="lbl_crop">Select Crop</label>
+                            <select id="calc-crop" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 outline-none text-sm font-medium">
+                                <option value="rice">Rice (ধান)</option>
+                                <option value="potato">Potato (আলু)</option>
+                                <option value="wheat">Wheat (গম)</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2" data-key="lbl_area">Land Area</label>
+                                <input type="number" id="calc-area" placeholder="e.g. 10" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 outline-none text-sm font-bold">
+                            </div>
+                            <div class="w-1/3">
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2" data-key="lbl_unit">Unit</label>
+                                <select id="calc-unit" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 outline-none text-sm font-medium">
+                                    <option value="decimal">Decimal</option>
+                                    <option value="katha">Katha</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="calculateFertilizer()" class="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold shadow-lg hover:bg-emerald-700 transition-colors" data-key="btn_calculate">Calculate Dosage</button>
+                    </div>
+
+                    <div id="calc-result" class="hidden bg-slate-900 text-white p-6 rounded-2xl relative overflow-hidden">
+                        <div class="relative z-10 grid grid-cols-3 gap-4 text-center">
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase mb-1">Urea</p>
+                                <p class="text-2xl font-bold text-emerald-400" id="res-urea">0 kg</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase mb-1">TSP</p>
+                                <p class="text-2xl font-bold text-blue-400" id="res-tsp">0 kg</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase mb-1">MOP</p>
+                                <p class="text-2xl font-bold text-orange-400" id="res-mop">0 kg</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= IRRIGATION SECTION ================= -->
+            <section id="irrigation" class="fade-in hidden farmer-section max-w-4xl mx-auto">
+                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center justify-center p-4 bg-blue-50 text-blue-600 rounded-full mb-4 ring-4 ring-blue-50">
+                            <i data-lucide="waves" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800" data-key="manual_control">Irrigation Control</h2>
+                        <p class="text-slate-500 text-sm mt-2" data-key="manual_sub">Manual override disables AI for 2 hours.</p>
+                    </div>
+
+                    <div class="flex flex-col items-center gap-6">
+                        <!-- Pump Button -->
+                        <button id="main-pump-btn" onclick="togglePump()" class="group relative w-48 h-48 rounded-full bg-slate-100 border-4 border-slate-200 flex flex-col items-center justify-center transition-all duration-300 active:scale-95 shadow-inner">
+                            <div class="absolute inset-0 rounded-full border-4 border-emerald-500 scale-0 transition-transform duration-300 group-[.active]:scale-100 opacity-50"></div>
+                            <i data-lucide="power" class="w-12 h-12 text-slate-400 group-[.active]:text-emerald-500 mb-2 transition-colors"></i>
+                            <span id="pump-status-text" class="text-sm font-bold text-slate-500 uppercase">OFF</span>
+                        </button>
+
+                        <div class="w-full bg-slate-50 rounded-xl p-4 border border-slate-100">
+                            <div class="flex justify-between items-center text-sm mb-2">
+                                <span class="text-slate-500 font-medium">Water Flow Rate</span>
+                                <span class="font-bold text-slate-800">0 L/min</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div class="bg-blue-500 h-full w-0 transition-all duration-1000" id="flow-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+
+            <!-- ================= HEALTH SECTION ================= -->
+            <section id="health" class="fade-in hidden farmer-section max-w-5xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Plant Stress Monitor -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-3">
+                            <div class="p-2 bg-orange-100 rounded-lg text-orange-600"><i data-lucide="thermometer-sun" class="w-5 h-5"></i></div>
+                            <span data-key="header_stress">Plant Stress Monitor</span>
+                        </h2>
+                        <div class="space-y-4">
+                            <!-- Heat Stress Item -->
+                            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="sun" class="w-5 h-5 text-orange-400"></i>
+                                    <span class="font-bold text-slate-700 text-sm" data-key="stress_heat">Heat Stress</span>
+                                </div>
+                                <span class="flex items-center gap-1.5 text-[10px] uppercase font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+                                    <i data-lucide="check-circle-2" class="w-3 h-3"></i> 
+                                    <span data-key="status_normal">Normal</span>
+                                </span>
+                            </div>
+                            <!-- Dry Soil Item -->
+                            <div class="flex items-center justify-between p-4 bg-red-50/50 rounded-xl border border-red-100">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="droplets" class="w-5 h-5 text-red-400"></i>
+                                    <span class="font-bold text-slate-700 text-sm" data-key="stress_dry">Moisture Deficit</span>
+                                </div>
+                                <span class="flex items-center gap-1.5 text-[10px] uppercase font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded-full animate-pulse">
+                                    <i data-lucide="alert-triangle" class="w-3 h-3"></i> 
+                                    <span data-key="status_risk">Warning</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Soil Health Analysis -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-3">
+                            <div class="p-2 bg-purple-100 rounded-lg text-purple-600"><i data-lucide="microscope" class="w-5 h-5"></i></div>
+                            <span data-key="header_soil">Soil Analysis</span>
+                        </h2>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                                <span class="block text-3xl font-extrabold text-slate-800 mb-1">6.2</span>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide" data-key="label_ph">pH Level</span>
+                            </div>
+                            <div class="p-4 bg-red-50 rounded-xl border border-red-100 text-center">
+                                <span class="block text-3xl font-extrabold text-red-600 mb-1" data-key="val_low">Low</span>
+                                <span class="text-xs font-bold text-red-400 uppercase tracking-wide" data-key="label_nitro">Nitrogen</span>
+                            </div>
+                        </div>
+
+                        <!-- Nutrient Bars -->
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-slate-500">Phosphorus (P)</span>
+                                    <span class="text-emerald-600">Good</span>
+                                </div>
+                                <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 w-[75%]"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-slate-500">Potassium (K)</span>
+                                    <span class="text-emerald-600">Optimal</span>
+                                </div>
+                                <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 w-[90%]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VISION SECTION (Camera) ================= -->
+            <section id="vision" class="fade-in hidden farmer-section max-w-3xl mx-auto">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2" data-key="header_vision">AI Crop Doctor</h2>
+                    <p class="text-slate-500 text-sm mb-8" data-key="vision_sub">Upload a photo. AI detects diseases instantly.</p>
+                    
+                    <div id="scan-container" class="border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 h-64 flex flex-col items-center justify-center relative overflow-hidden group hover:border-emerald-400 transition-colors">
+                        
+                        <!-- Initial State -->
+                        <div id="vision-initial" class="flex flex-col items-center z-10">
+                            <div class="bg-white p-4 rounded-full shadow-sm mb-4 text-emerald-500 group-hover:scale-110 transition-transform">
+                                <i data-lucide="camera" class="w-8 h-8"></i>
+                            </div>
+                            <button onclick="startScan()" class="bg-slate-900 text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-emerald-600 transition-colors shadow-lg">
+                                <span data-key="btn_upload">Take Photo</span>
+                            </button>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="vision-loading" class="hidden flex flex-col items-center z-10">
+                            <div class="loader mb-4"></div>
+                            <p class="text-emerald-700 font-bold text-sm animate-pulse" data-key="msg_analyzing">Scanning...</p>
+                        </div>
+
+                        <!-- Result State -->
+                        <div id="vision-result" class="hidden absolute inset-0 bg-white z-20 flex flex-col">
+                            <img src="https://images.unsplash.com/photo-1599527749103-6d0c73d93707?q=80&w=600&auto=format&fit=crop" class="h-32 w-full object-cover">
+                            <div class="p-4 flex-1 flex flex-col justify-center text-left">
+                                <div class="flex items-center gap-2 text-red-600 font-bold text-lg mb-1">
+                                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                                    <span id="res-name">Late Blight Detected</span>
+                                </div>
+                                <p class="text-slate-600 text-sm mb-4" id="res-action">Fungal infection. Apply Mancozeb immediately.</p>
+                                <button onclick="resetScan()" class="w-full py-2 bg-slate-100 text-slate-700 font-bold rounded-lg text-sm hover:bg-slate-200">
+                                    Scan Another
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <!-- ================= INVESTOR SECTION ================= -->
+             <section id="investor" class="fade-in hidden max-w-6xl mx-auto">
+                
+                <!-- LIST VIEW -->
+                <div id="investor-list">
+                    <div class="bg-slate-900 rounded-3xl p-8 mb-8 text-center text-white relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://images.unsplash.com/photo-1625246333195-5819acf424d6?q=80&w=2070&auto=format&fit=crop')] bg-cover opacity-20"></div>
+                        <div class="relative z-10">
+                            <h2 class="text-2xl md:text-4xl font-extrabold mb-2" data-key="invest_title">Smart Investments</h2>
+                            <p class="text-slate-300 text-sm md:text-base max-w-xl mx-auto" data-key="invest_sub">Secure, high-yield agricultural projects.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Potato Card -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-lg transition-all group">
+                            <div class="h-40 bg-gray-200 overflow-hidden relative group-hover:opacity-90 transition-opacity">
+                                <img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Potato">
+                            </div>
+                            <div class="p-5">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-bold text-slate-800" data-key="prod_potato_title">Potato Plus</h4>
+                                    <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded">+20% ROI</span>
+                                </div>
+                                <p class="text-slate-500 text-xs mb-4" data-key="prod_potato_desc">Munshiganj • 6 Months</p>
+                                
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 mb-4 space-y-2">
+                                    <div class="flex justify-between text-xs text-slate-500">
+                                        <span data-key="lbl_min_invest">Min Invest</span>
+                                        <span class="font-semibold">৳10,000</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-emerald-600 font-medium">
+                                        <span data-key="lbl_profit">Profit (20%)</span>
+                                        <span>+৳2,000</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm font-bold text-slate-900 border-t border-slate-200 pt-2">
+                                        <span data-key="lbl_total_return">Total Return</span>
+                                        <span>৳12,000</span>
+                                    </div>
+                                </div>
+
+                                <button onclick="showProductDetails('potato')" class="w-full py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-emerald-600 transition-colors" data-key="btn_details">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+
+                         <!-- Rice Card -->
+                         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-lg transition-all group">
+                            <div class="h-40 bg-gray-200 overflow-hidden relative group-hover:opacity-90 transition-opacity">
+                                <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Rice">
+                            </div>
+                            <div class="p-5">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-bold text-slate-800" data-key="prod_rice_title">Golden Rice</h4>
+                                    <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded">+23% ROI</span>
+                                </div>
+                                <p class="text-slate-500 text-xs mb-4" data-key="prod_rice_desc">Barisal • 6 Months</p>
+                                
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 mb-4 space-y-2">
+                                    <div class="flex justify-between text-xs text-slate-500">
+                                        <span data-key="lbl_min_invest">Min Invest</span>
+                                        <span class="font-semibold">৳20,000</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-emerald-600 font-medium">
+                                        <span data-key="lbl_profit">Profit (23%)</span>
+                                        <span>+৳4,600</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm font-bold text-slate-900 border-t border-slate-200 pt-2">
+                                        <span data-key="lbl_total_return">Total Return</span>
+                                        <span>৳24,600</span>
+                                    </div>
+                                </div>
+                                
+                                <button onclick="showProductDetails('rice')" class="w-full py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-emerald-600 transition-colors" data-key="btn_details">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Mixed Veg Card -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-lg transition-all group">
+                            <div class="h-40 bg-gray-200 overflow-hidden relative group-hover:opacity-90 transition-opacity">
+                                <img src="https://images.unsplash.com/photo-1597362925123-77861d3fbac7?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Veg">
+                            </div>
+                            <div class="p-5">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-bold text-slate-800" data-key="prod_veg_title">Mixed Veg</h4>
+                                    <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded">+16% ROI</span>
+                                </div>
+                                <p class="text-slate-500 text-xs mb-4" data-key="prod_veg_desc">Bogra • 3 Months</p>
+                                
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 mb-4 space-y-2">
+                                    <div class="flex justify-between text-xs text-slate-500">
+                                        <span data-key="lbl_min_invest">Min Invest</span>
+                                        <span class="font-semibold">৳5,000</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-emerald-600 font-medium">
+                                        <span data-key="lbl_profit">Profit (16%)</span>
+                                        <span>+৳800</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm font-bold text-slate-900 border-t border-slate-200 pt-2">
+                                        <span data-key="lbl_total_return">Total Return</span>
+                                        <span>৳5,800</span>
+                                    </div>
+                                </div>
+                                
+                                <button onclick="showProductDetails('mixed')" class="w-full py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-emerald-600 transition-colors" data-key="btn_details">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DETAILS VIEW (Hidden by default) -->
+                <div id="investor-details" class="hidden fade-in">
+                    <button onclick="hideProductDetails()" class="mb-4 flex items-center gap-2 text-slate-500 hover:text-emerald-600 font-bold transition-colors text-sm">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span data-key="btn_back">Back to List</span>
+                    </button>
+
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                        <!-- Header -->
+                        <div class="bg-slate-900 p-8 text-white relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-64 h-full bg-emerald-500/10 transform -skew-x-12 translate-x-12"></div>
+                            <div class="relative z-10 flex justify-between items-center">
+                                <div>
+                                    <div class="flex items-center gap-4 mb-2">
+                                        <div class="w-16 h-16 rounded-full border-2 border-emerald-500 overflow-hidden bg-slate-800">
+                                            <img id="dtl-icon" src="" class="w-full h-full object-cover">
+                                        </div>
+                                        <span id="dtl-tag" class="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase self-start">Popular</span>
+                                    </div>
+                                    <h2 id="dtl-title" class="text-3xl font-bold">Potato Plus</h2>
+                                    <p id="dtl-loc" class="text-slate-400 text-sm mt-1">Munshiganj District</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-slate-400 text-xs uppercase font-bold">ROI</p>
+                                    <p id="dtl-roi" class="text-4xl font-extrabold text-emerald-400">+20%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Content Grid -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3">
+                            <div class="p-8 lg:col-span-2 space-y-6">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-sm uppercase mb-2" data-key="dtl_overview">Overview</h3>
+                                    <p id="dtl-desc" class="text-slate-600 text-sm leading-relaxed">High yield potato farming project utilizing Diamond variety seeds. Fully insured against flood risks.</p>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                        <div class="text-xs text-slate-500 mb-1" data-key="dtl_risk">Risk Level</div>
+                                        <div id="dtl-risk" class="font-bold text-slate-800 flex items-center gap-2">Low <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i></div>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                        <div class="text-xs text-slate-500 mb-1" data-key="dtl_duration">Duration</div>
+                                        <div id="dtl-duration" class="font-bold text-slate-800">6 Months</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Investment Sidebar -->
+                            <div class="bg-slate-50 p-8 border-l border-slate-100 flex flex-col justify-center">
+                                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-6">
+                                    <div class="text-center mb-4">
+                                        <p class="text-xs text-slate-500 uppercase font-bold mb-1" data-key="lbl_min_invest">Min Invest</p>
+                                        <p id="dtl-invest" class="text-3xl font-extrabold text-slate-900">৳10,000</p>
+                                    </div>
+                                    <div class="border-t border-slate-100 pt-3 space-y-2">
+                                        <div class="flex justify-between text-xs">
+                                            <span class="text-slate-500">Net Profit</span>
+                                            <span id="dtl-profit" class="font-bold text-emerald-600">+৳2,000</span>
+                                        </div>
+                                        <div class="flex justify-between text-sm font-bold">
+                                            <span class="text-slate-800" data-key="lbl_total_return">Total Return</span>
+                                            <span id="dtl-return">৳12,000</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-lg shadow-emerald-200 active:scale-95 transition-all">
+                                    Invest Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+             </section>
+
+             <!-- ================= FOOTER SECTION ================= -->
+             <footer class="bg-slate-900 text-white mt-16 py-12 px-6 rounded-t-3xl mx-auto max-w-7xl shadow-2xl border-t border-slate-800">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <!-- Brand -->
+                    <div class="col-span-1 md:col-span-1">
+                        <div class="flex items-center gap-2 mb-4 font-bold text-xl text-emerald-400">
+                            <i data-lucide="leaf" class="w-6 h-6"></i> AgriSmart
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                            Empowering farmers with AI-driven insights for a sustainable and profitable future.
+                        </p>
+                    </div>
+                    
+                    <!-- Links -->
+                    <div>
+                        <h4 class="font-bold mb-4 text-emerald-500 uppercase text-xs tracking-wider">Quick Links</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li><button onclick="switchTab('dashboard')" class="hover:text-emerald-400 transition-colors text-left">Dashboard</button></li>
+                            <li><button onclick="switchTab('irrigation')" class="hover:text-emerald-400 transition-colors text-left">Smart Irrigation</button></li>
+                            <li><button onclick="switchTab('health')" class="hover:text-emerald-400 transition-colors text-left">Plant Health</button></li>
+                            <li><button onclick="toggleMode()" class="hover:text-emerald-400 transition-colors text-left">Investment Portal</button></li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact -->
+                    <div>
+                        <h4 class="font-bold mb-4 text-emerald-500 uppercase text-xs tracking-wider">Contact Us</h4>
+                        <ul class="space-y-3 text-sm text-slate-300">
+                            <li class="flex items-center gap-2 hover:text-white transition-colors"><i data-lucide="phone" class="w-4 h-4 text-emerald-600"></i> +8801717525858</li>
+                            <li class="flex items-center gap-2 hover:text-white transition-colors"><i data-lucide="mail" class="w-4 h-4 text-emerald-600"></i> mdnahiduzzamandipu@gmail.com</li>
+                            <li class="flex items-center gap-2 hover:text-white transition-colors"><i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i> Dhaka, Bangladesh</li>
+                        </ul>
+                    </div>
+
+                    <!-- Newsletter (Renamed to Farm Insights) -->
+                    <div>
+                        <h4 class="font-bold mb-4 text-emerald-500 uppercase text-xs tracking-wider">Farm Insights</h4>
+                        <p class="text-xs text-slate-400 mb-3">Get real-time market trends & weather alerts.</p>
+                        <div class="flex gap-2">
+                            <input type="email" placeholder="Email Address" class="bg-slate-800 text-white px-3 py-2 rounded-lg text-sm w-full border border-slate-700 focus:border-emerald-500 outline-none focus:ring-1 focus:ring-emerald-500 transition-all">
+                            <button class="bg-emerald-600 text-white p-2 rounded-lg hover:bg-emerald-700 transition-colors shadow-lg active:scale-95">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Copyright & Social -->
+                <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500 gap-4">
+                    <p>&copy; 2024 AgriSmart. All rights reserved.</p>
+					<div class="profile-link">
+					<p>
+						<a href="https://github.com/NahiduzzamanDipu" target="_blank" rel="noopener noreferrer">
+							<img 
+								src="https://github.com/NahiduzzamanDipu.png" 
+								alt="My GitHub Profile Picture"
+								class="github-pfp"
+							>
+							<span>NahiduzzamanDipu</span>
+						</a>
+					</div>
+                    <div class="flex gap-4">
+                        <a href="#" class="p-2 bg-slate-800 rounded-full hover:bg-emerald-600 hover:text-white transition-all"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+                        <a href="#" class="p-2 bg-slate-800 rounded-full hover:bg-emerald-600 hover:text-white transition-all"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+                        <a href="#" class="p-2 bg-slate-800 rounded-full hover:bg-emerald-600 hover:text-white transition-all"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+                        <a href="#" class="p-2 bg-slate-800 rounded-full hover:bg-emerald-600 hover:text-white transition-all"><i data-lucide="youtube" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+            </footer>
+
+             <!-- ================= CHATBOT SECTION ================= -->
+             <div id="chatbot-container" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+                
+                <!-- Chat Window -->
+                <div id="chat-window" class="hidden mb-3 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden chat-slide-up flex flex-col h-[400px] max-h-[70vh]">
+                    <!-- Chat Header -->
+                    <div class="bg-slate-900 p-3 flex justify-between items-center text-white">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm">AgriSmart</h3>
+                                <p class="text-[10px] text-slate-300 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleChat()" class="text-slate-400 hover:text-white transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div id="chat-messages" class="flex-1 p-3 overflow-y-auto space-y-3 bg-slate-50 scroll-smooth">
+                        <!-- Welcome Message -->
+                        <div class="flex items-start gap-2">
+                            <div class="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 border border-emerald-200">
+                                <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-2xl rounded-tl-none shadow-sm border border-slate-200 text-xs sm:text-sm text-slate-700">
+                                Hello! I am your AgriSmart Assistant. Ask me anything about your farm, weather, or crops.<br><br>
+                                আসসালামু আলাইকুম! আমি আপনার এগ্রিস্মার্ট সহকারী। কৃষি বিষয়ক যেকোনো প্রশ্ন করতে পারেন।
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="p-3 bg-white border-t border-slate-200">
+                        <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                            <input type="text" id="chat-input" placeholder="Type..." class="flex-1 px-3 py-2 rounded-lg bg-slate-100 border border-transparent focus:bg-white focus:border-emerald-500 focus:outline-none transition-all text-xs sm:text-sm">
+                            <button type="submit" class="p-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors shadow-md">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Chat Toggle Button -->
+                <button onclick="toggleChat()" id="chat-toggle" class="w-12 h-12 bg-emerald-600 text-white rounded-full shadow-lg hover:bg-emerald-700 transition-all hover:scale-110 flex items-center justify-center relative group">
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white"></span>
+                    <i data-lucide="message-square" class="w-6 h-6"></i>
+                    <span class="absolute right-14 bg-slate-900 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Chat AI</span>
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State ---
+        let currentLang = 'en';
+        let pumpOn = false;
+        let isInvestor = false;
+        let isChatOpen = false;
+
+        // --- Data ---
+        const investorProducts = {
+            potato: {
+                icon: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?q=80&w=2070&auto=format&fit=crop',
+                tag: 'Popular',
+                title_en: 'Potato Plus', title_bn: 'আলু প্লাস',
+                desc_en: 'High yield potato farming in Munshiganj utilizing Diamond variety seeds. Fully insured.',
+                desc_bn: 'মুন্সীগঞ্জে ডায়মন্ড জাতের আলু চাষ। বন্যা বিমার আওতাভুক্ত।',
+                loc_en: 'Munshiganj', loc_bn: 'মুন্সীগঞ্জ',
+                roi: '+20%',
+                risk_en: 'Low', risk_bn: 'কম',
+                duration_en: '6 Months', duration_bn: '৬ মাস',
+                invest: '৳10,000',
+                profit: '+৳2,000',
+                returnVal: '৳12,000'
+            },
+            rice: {
+                icon: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=2070&auto=format&fit=crop',
+                tag: 'High Vol',
+                title_en: 'Golden Rice', title_bn: 'সোনালী ধান',
+                desc_en: 'Support paddy farmers during monsoon season for maximum yield.',
+                desc_bn: 'বর্ষা মৌসুমে ধান চাষিদের সহায়তা করুন।',
+                loc_en: 'Barisal', loc_bn: 'বরিশাল',
+                roi: '+23%',
+                risk_en: 'Medium', risk_bn: 'মাঝারি',
+                duration_en: '6 Months', duration_bn: '৬ মাস',
+                invest: '৳20,000',
+                profit: '+৳4,600',
+                returnVal: '৳24,600'
+            },
+            mixed: {
+                icon: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?q=80&w=2070&auto=format&fit=crop',
+                tag: 'Short Term',
+                title_en: 'Mixed Veg', title_bn: 'মিশ্র সবজি',
+                desc_en: 'Quick harvest cycle containing Tomato, Brinjal, and Carrots.',
+                desc_bn: 'টমেটো, বেগুন ও গাজরের মতো দ্রুত ফলনশীল সবজি।',
+                loc_en: 'Bogra', loc_bn: 'বগুড়া',
+                roi: '+16%',
+                risk_en: 'Low', risk_bn: 'কম',
+                duration_en: '3 Months', duration_bn: '৩ মাস',
+                invest: '৳5,000',
+                profit: '+৳800',
+                returnVal: '৳5,800'
+            }
+        };
+
+        // --- Translations Dictionary ---
+        const translations = {
+            en: {
+                appTitle: 'AgriSmart',
+                nav_dashboard: 'Dashboard',
+                nav_market: 'Market Trends', // Added
+                nav_irrigation: 'Smart Irrigation',
+                nav_health: 'Plant Health',
+                nav_vision: 'AI Vision',
+                nav_calendar: 'Crop Calendar',
+                nav_tools: 'Fertilizer Calc',
+                userName: 'Farmer Karim',
+                btn_investor: 'Investor Mode',
+                btn_farmer: 'Farmer Mode',
+                alert_title: 'Action Required',
+                alert_msg: 'Pest detected in Sector 4. Nitrogen levels critically low.',
+                weather_pred: 'Heavy rain expected at 4:00 PM (85% chance).',
+                ai_advisor_title: 'AgriSmart AI Advisor',
+                advice_head: 'Do NOT Water Today',
+                advice_body: 'Our weather prediction model confirms rain within 3 hours. Irrigation has been auto-paused to save water.',
+                live_status: 'Live Farm Status',
+                manual_control: 'Irrigation Control',
+                manual_sub: 'Manual override disables AI for 2 hours.',
+                header_vision: 'AI Crop Doctor',
+                vision_sub: 'Upload a photo. AI detects diseases instantly.',
+                btn_upload: 'Take Photo',
+                msg_analyzing: 'Scanning...',
+                invest_title: 'Smart Investments',
+                invest_sub: 'Secure, high-yield agricultural projects.',
+                // Health Section keys
+                header_stress: 'Plant Stress Monitor',
+                stress_heat: 'Heat Stress',
+                status_normal: 'Normal',
+                stress_dry: 'Moisture Deficit',
+                status_risk: 'Warning',
+                header_soil: 'Soil Analysis',
+                label_ph: 'pH Level',
+                val_low: 'Low',
+                label_nitro: 'Nitrogen',
+                // New Features
+                header_calendar: 'Crop Calendar: Rice',
+                task_sowing: 'Sowing Period (Completed)',
+                task_fertilizer: 'Apply 2nd Dose Urea',
+                task_flowering: 'Flowering Stage',
+                header_calculator: 'Fertilizer Calculator',
+                lbl_crop: 'Select Crop',
+                lbl_area: 'Land Area',
+                lbl_unit: 'Unit',
+                btn_calculate: 'Calculate Dosage',
+                // Market Prices
+                header_market: 'Market Trends (Today)',
+                // Investor Cards
+                prod_potato_title: 'Potato Plus', prod_potato_desc: 'Munshiganj • 6 Months',
+                prod_rice_title: 'Golden Rice', prod_rice_desc: 'Barisal • 6 Months',
+                prod_veg_title: 'Mixed Veg', prod_veg_desc: 'Bogra • 3 Months',
+                lbl_min_invest: 'Min Invest',
+                lbl_profit: 'Profit',
+                lbl_total_return: 'Total Return',
+                btn_details: 'View Details',
+                btn_back: 'Back to List',
+                dtl_overview: 'Overview',
+                dtl_risk: 'Risk Level',
+                dtl_duration: 'Duration'
+            },
+            bn: {
+                appTitle: 'AgriSmart',
+                nav_dashboard: 'ড্যাশবোর্ড',
+                nav_market: 'বাজার দর', // Added
+                nav_irrigation: 'স্মার্ট সেচ',
+                nav_health: 'গাছের স্বাস্থ্য',
+                nav_vision: 'এআই রোগ নির্ণয়',
+                nav_calendar: 'ফসলের ক্যালেন্ডার',
+                nav_tools: 'সার ক্যালকুলেটর',
+                userName: 'কৃষক করিম',
+                btn_investor: 'Investor Mode',
+                btn_farmer: 'Farmer Mode',
+                alert_title: 'জরুরি পদক্ষেপ প্রয়োজন',
+                alert_msg: 'সেক্টর ৪-এ পোকা শনাক্ত হয়েছে। নাইট্রোজেনের মাত্রা আশঙ্কাজনক।',
+                weather_pred: 'বিকাল ৪টায় ভারী বৃষ্টির সম্ভাবনা (৮৫%)।',
+                ai_advisor_title: 'এআই পরামর্শদাতা',
+                advice_head: 'আজ পানি দেবেন না',
+                advice_body: 'আবহাওয়ার পূর্বাভাস অনুযায়ী ৩ ঘন্টার মধ্যে বৃষ্টি হবে। পানি সাশ্রয়ের জন্য সেচ স্বয়ংক্রিয়ভাবে বন্ধ রাখা হয়েছে।',
+                live_status: 'খামারের বর্তমান অবস্থা',
+                manual_control: 'সেচ নিয়ন্ত্রণ',
+                manual_sub: 'ম্যানুয়াল মোড এআইকে ২ ঘন্টার জন্য বন্ধ রাখবে।',
+                header_vision: 'এআই ক্রপ ডাক্তার',
+                vision_sub: 'ছবি আপলোড করুন। এআই তাৎক্ষণিক রোগ নির্ণয় করবে।',
+                btn_upload: 'ছবি তুলুন',
+                msg_analyzing: 'স্ক্যান করা হচ্ছে...',
+                invest_title: 'স্মার্ট বিনিয়োগ',
+                invest_sub: 'নিরাপদ এবং উচ্চ ফলনশীল কৃষি প্রকল্প।',
+                // Health Section keys
+                header_stress: 'উদ্ভিদ স্ট্রেস মনিটর',
+                stress_heat: 'তাপজনিত স্ট্রেস',
+                status_normal: 'স্বাভাবিক',
+                stress_dry: 'আর্দ্রতার ঘাটতি',
+                status_risk: 'সতর্কতা',
+                header_soil: 'মাটি বিশ্লেষণ',
+                label_ph: 'পিএইচ (pH) মাত্রা',
+                val_low: 'কম',
+                label_nitro: 'নাইট্রোজেন',
+                // New Features
+                header_calendar: 'ফসলের ক্যালেন্ডার: ধান',
+                task_sowing: 'বীজ বপন (সম্পন্ন)',
+                task_fertilizer: 'দ্বিতীয় ডোজ ইউরিয়া প্রয়োগ',
+                task_flowering: 'ফুল আসা পর্যায়',
+                header_calculator: 'সার ক্যালকুলেটর',
+                lbl_crop: 'ফসল নির্বাচন করুন',
+                lbl_area: 'জমির পরিমাণ',
+                lbl_unit: 'একক',
+                btn_calculate: 'হিসাব করুন',
+                // Market Prices
+                header_market: 'আজকের বাজার দর',
+                 // Investor Cards
+                prod_potato_title: 'আলু প্লাস', prod_potato_desc: 'মুন্সীগঞ্জ • ৬ মাস',
+                prod_rice_title: 'সোনালী ধান', prod_rice_desc: 'বরিশাল • ৬ মাস',
+                prod_veg_title: 'মিশ্র সবজি', prod_veg_desc: 'বগুড়া • ৩ মাস',
+                lbl_min_invest: 'ন্যূনতম বিনিয়োগ',
+                lbl_profit: 'মুনাফা',
+                lbl_total_return: 'মোট ফেরত',
+                btn_details: 'বিস্তারিত দেখুন',
+                btn_back: 'তালিকায় ফিরে যান',
+                dtl_overview: 'প্রকল্প পরিচিতি',
+                dtl_risk: 'ঝুঁকির মাত্রা',
+                dtl_duration: 'সময়কাল'
+            }
+        };
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setTimeout(() => {
+                const alertBox = document.getElementById('critical-alert-box');
+                if (alertBox) {
+                    alertBox.classList.remove('hidden');
+                    alertBox.classList.add('flex', 'fade-in');
+                    document.getElementById('alarm-dot').classList.remove('hidden');
+                }
+            }, 1000);
+        });
+
+        // --- Navigation ---
+        function switchTab(tabId) {
+            document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('main > section').forEach(el => el.classList.remove('block'));
+            
+            const target = document.getElementById(tabId);
+            if(target) {
+                target.classList.remove('hidden');
+                target.classList.add('block');
+            }
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.className = 'nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-white border border-transparent';
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if(activeBtn) {
+                activeBtn.className = 'nav-item group w-full flex items-center px-4 py-3.5 text-sm font-medium rounded-xl transition-all duration-200 bg-emerald-600/10 text-emerald-400 border border-emerald-500/20';
+            }
+
+            if(window.innerWidth < 1024) toggleSidebar(false);
+
+            const titles = {
+                dashboard: 'Overview', 
+                market: 'Market Trends', // Added
+                irrigation: 'Irrigation', 
+                health: 'Health', 
+                vision: 'AI Vision',
+                calendar: 'Calendar',
+                tools: 'Calculator'
+            };
+            document.getElementById('header-title').innerText = titles[tabId] || 'AgriSmart';
+        }
+
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            const shouldOpen = forceState !== undefined ? forceState : isClosed;
+
+            if (shouldOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden', 'opacity-0');
+                overlay.classList.add('opacity-100');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.remove('opacity-100');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        // --- Mode Switching ---
+        function toggleMode() {
+            isInvestor = !isInvestor;
+            const modeText = document.getElementById('mode-text');
+            const notifBtn = document.getElementById('notif-btn');
+            const farmerNav = document.getElementById('nav-group-farmer');
+            const chatbotContainer = document.getElementById('chatbot-container'); // Add this
+
+            if(isInvestor) {
+                modeText.innerText = 'Farmer Mode'; 
+                notifBtn.classList.add('opacity-0', 'pointer-events-none');
+                switchTab('investor');
+                document.getElementById('investor').classList.remove('hidden');
+                farmerNav.classList.add('opacity-20', 'pointer-events-none');
+                document.getElementById('header-title').innerText = 'Investor Portal';
+                
+                // Hide Chatbot in Investor Mode
+                chatbotContainer.classList.add('hidden');
+                // Ensure chat window is closed if it was open
+                if(isChatOpen) {
+                    toggleChat();
+                }
+            } else {
+                modeText.innerText = 'Investor Mode';
+                notifBtn.classList.remove('opacity-0', 'pointer-events-none');
+                farmerNav.classList.remove('opacity-20', 'pointer-events-none');
+                switchTab('dashboard');
+                
+                // Show Chatbot in Farmer Mode
+                chatbotContainer.classList.remove('hidden');
+            }
+        }
+
+        // --- Fertilizer Calculator ---
+        function calculateFertilizer() {
+            const crop = document.getElementById('calc-crop').value;
+            const areaInput = document.getElementById('calc-area');
+            const area = parseFloat(areaInput.value);
+            const unit = document.getElementById('calc-unit').value;
+
+            if (!area || isNaN(area) || area <= 0) {
+                alert(currentLang === 'bn' ? 'অনুগ্রহ করে জমির সঠিক পরিমাণ দিন।' : 'Please enter a valid land area.');
+                areaInput.focus();
+                return;
+            }
+
+            // Convert everything to acres for base calc (approx factors)
+            // 1 Decimal = 0.01 Acre, 1 Katha = 0.0165 Acre
+            let factor = unit === 'decimal' ? 0.01 : 0.0165;
+            let acres = area * factor;
+
+            // Base Dosage per Acre (kg)
+            const dosages = {
+                rice: { urea: 80, tsp: 40, mop: 30 },
+                potato: { urea: 100, tsp: 60, mop: 50 },
+                wheat: { urea: 70, tsp: 35, mop: 25 }
+            };
+
+            const dose = dosages[crop];
+            
+            // Calculate total kg
+            const urea = (dose.urea * acres).toFixed(1);
+            const tsp = (dose.tsp * acres).toFixed(1);
+            const mop = (dose.mop * acres).toFixed(1);
+
+            document.getElementById('res-urea').innerText = `${urea} kg`;
+            document.getElementById('res-tsp').innerText = `${tsp} kg`;
+            document.getElementById('res-mop').innerText = `${mop} kg`;
+
+            document.getElementById('calc-result').classList.remove('hidden');
+        }
+
+        // --- Investor Details Logic ---
+        function showProductDetails(id) {
+            const p = investorProducts[id];
+            if(!p) return;
+            const isBn = currentLang === 'bn';
+
+            // Populate Fields
+            document.getElementById('dtl-icon').src = p.icon;
+            document.getElementById('dtl-tag').innerText = p.tag;
+            document.getElementById('dtl-title').innerText = isBn ? p.title_bn : p.title_en;
+            document.getElementById('dtl-desc').innerText = isBn ? p.desc_bn : p.desc_en;
+            document.getElementById('dtl-loc').innerText = isBn ? p.loc_bn : p.loc_en;
+            document.getElementById('dtl-roi').innerText = p.roi;
+            document.getElementById('dtl-risk').innerHTML = (isBn ? p.risk_bn : p.risk_en) + ' <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>';
+            document.getElementById('dtl-duration').innerText = isBn ? p.duration_bn : p.duration_en;
+            document.getElementById('dtl-invest').innerText = p.invest;
+            document.getElementById('dtl-profit').innerText = p.profit;
+            document.getElementById('dtl-return').innerText = p.returnVal;
+
+            // Switch View
+            document.getElementById('investor-list').classList.add('hidden');
+            document.getElementById('investor-details').classList.remove('hidden');
+            lucide.createIcons();
+            // Scroll to top
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+        function hideProductDetails() {
+            document.getElementById('investor-details').classList.add('hidden');
+            document.getElementById('investor-list').classList.remove('hidden');
+        }
+
+        // --- Pump Logic ---
+        function togglePump() {
+            pumpOn = !pumpOn;
+            const btn = document.getElementById('main-pump-btn');
+            const txt = document.getElementById('pump-status-text');
+            const bar = document.getElementById('flow-bar');
+            const dashBtn = document.getElementById('dash-pump-btn');
+
+            if(pumpOn) {
+                btn.classList.add('active');
+                txt.innerText = 'ON';
+                txt.className = 'text-sm font-bold text-emerald-600 uppercase';
+                bar.style.width = '80%';
+                if(dashBtn) {
+                    dashBtn.innerText = 'Stop Pump';
+                    dashBtn.classList.replace('bg-emerald-600', 'bg-red-500');
+                    dashBtn.classList.replace('hover:bg-emerald-700', 'hover:bg-red-600');
+                    dashBtn.classList.replace('shadow-emerald-200', 'shadow-red-200');
+                }
+            } else {
+                btn.classList.remove('active');
+                txt.innerText = 'OFF';
+                txt.className = 'text-sm font-bold text-slate-500 uppercase';
+                bar.style.width = '0%';
+                if(dashBtn) {
+                    dashBtn.innerText = 'Override & Pump';
+                    dashBtn.classList.replace('bg-red-500', 'bg-emerald-600');
+                    dashBtn.classList.replace('hover:bg-red-600', 'hover:bg-emerald-700');
+                    dashBtn.classList.replace('shadow-red-200', 'shadow-emerald-200');
+                }
+            }
+        }
+
+        // --- Vision Logic ---
+        function startScan() {
+            document.getElementById('vision-initial').classList.add('hidden');
+            document.getElementById('vision-loading').classList.remove('hidden');
+            document.getElementById('vision-loading').classList.add('flex');
+            
+            setTimeout(() => {
+                document.getElementById('vision-loading').classList.add('hidden');
+                document.getElementById('vision-loading').classList.remove('flex');
+                document.getElementById('vision-result').classList.remove('hidden');
+            }, 2000);
+        }
+
+        function resetScan() {
+            document.getElementById('vision-result').classList.add('hidden');
+            document.getElementById('vision-initial').classList.remove('hidden');
+        }
+
+        // --- Language ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'bn' : 'en';
+            document.getElementById('lang-text').innerText = currentLang === 'en' ? 'BN' : 'EN';
+            
+            const t = translations[currentLang];
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if(t[key]) el.innerText = t[key];
+            });
+
+            // Re-render mode text specific logic
+            const modeText = document.getElementById('mode-text');
+            if(isInvestor) modeText.innerText = 'Farmer Mode';
+            else modeText.innerText = 'Investor Mode';
+
+            // Update details view if open
+            if(!document.getElementById('investor-details').classList.contains('hidden')) {
+                // Find currently displayed product ID by checking title title
+                 const currentTitle = document.getElementById('dtl-title').innerText;
+                 // Loop to find matching product
+                 let foundId = null;
+                 for (const [key, val] of Object.entries(investorProducts)) {
+                    if (val.title_en === currentTitle || val.title_bn === currentTitle) {
+                        foundId = key;
+                        break;
+                    }
+                 }
+                 if(foundId) showProductDetails(foundId);
+            }
+        }
+
+        // --- Chatbot Logic ---
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            isChatOpen = !isChatOpen;
+            
+            if(isChatOpen) {
+                win.classList.remove('hidden');
+            } else {
+                win.classList.add('hidden');
+            }
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if(!msg) return;
+
+            // Add User Message
+            addMessage(msg, true);
+            input.value = '';
+
+            // AI Logic Simulation
+            setTimeout(() => {
+                const response = generateAIResponse(msg);
+                addMessage(response, false);
+            }, 800);
+        }
+
+        function addMessage(text, isUser) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            
+            if(isUser) {
+                div.className = 'flex items-end justify-end gap-2';
+                div.innerHTML = `
+                    <div class="bg-emerald-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm text-sm max-w-[80%] break-words">${text}</div>
+                `;
+            } else {
+                div.className = 'flex items-start gap-2';
+                div.innerHTML = `
+                     <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 border border-emerald-200">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-200 text-sm text-slate-700 max-w-[80%] break-words">
+                        ${text}
+                    </div>
+                `;
+            }
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function generateAIResponse(msg) {
+            msg = msg.toLowerCase();
+            const isBangla = /[\u0980-\u09FF]/.test(msg); // Regex to check Bengali Script
+
+            // Knowledge Base (Dashboard Data Aware)
+            const farmStatus = {
+                rain: "Heavy rain is expected at 4:00 PM (85% chance). / বিকাল ৪টায় ভারী বৃষ্টির সম্ভাবনা আছে।",
+                soil: "Soil moisture is good (62%). No watering needed. / মাটির আর্দ্রতা ভালো (৬২%)। সেচের প্রয়োজন নেই।",
+                pest: "Warning: Pest detected in Sector 4. / সতর্কবার্তা: সেক্টর ৪-এ পোকা শনাক্ত হয়েছে।",
+                crop: "Potato and Rice are best for this season. / এই মৌসুমে আলু এবং ধান চাষ সবচেয়ে ভালো।"
+            };
+
+            // English Logic
+            if (!isBangla) {
+                if(msg.includes('rain') || msg.includes('weather')) return farmStatus.rain;
+                if(msg.includes('water') || msg.includes('irrigation') || msg.includes('soil')) return farmStatus.soil;
+                if(msg.includes('pest') || msg.includes('disease') || msg.includes('health')) return farmStatus.pest;
+                if(msg.includes('crop') || msg.includes('plant')) return farmStatus.crop;
+                if(msg.includes('hello') || msg.includes('hi')) return "Hello! How can I help your farm today?";
+                return "I am not sure about that. Try asking about weather, irrigation, or crop health.";
+            } 
+            
+            // Bengali Logic
+            else {
+                if(msg.includes('বৃষ্টি') || msg.includes('আবহাওয়া')) return farmStatus.rain;
+                if(msg.includes('পানি') || msg.includes('সেচ') || msg.includes('মাটি')) return farmStatus.soil;
+                if(msg.includes('পোকা') || msg.includes('রোগ') || msg.includes('স্বাস্থ্য')) return farmStatus.pest;
+                if(msg.includes('ফসল') || msg.includes('চাষ')) return farmStatus.crop;
+                if(msg.includes('হ্যালো') || msg.includes('সালাম') || msg.includes('আসসালামু') || msg.includes('কেমন')) return "আসসালামু আলাইকুম! আমি আপনাকে খামার বা ফসল সম্পর্কে কীভাবে সাহায্য করতে পারি?";
+                return "আমি এটি বুঝতে পারছি না। দয়া করে আবহাওয়া, সেচ বা ফসলের স্বাস্থ্য সম্পর্কে জিজ্ঞাসা করুন।";
+            }
+        }
+    </script>
+</body>
+</html>
